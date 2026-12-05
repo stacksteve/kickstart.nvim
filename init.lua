@@ -124,6 +124,10 @@ do
   --  See `:help 'clipboard'`
   vim.schedule(function() vim.o.clipboard = 'unnamedplus' end)
 
+  -- vim.o.stop = 4
+  vim.o.shiftwidth = 4
+  vim.o.expandtab = true
+
   -- Enable break indent
   vim.o.breakindent = true
 
@@ -733,9 +737,33 @@ do
   --  See `:help lsp-config` for information about keys and how to configure
   ---@type table<string, vim.lsp.Config>
   local servers = {
-    -- clangd = {},
+    clangd = {
+      cmd = function()
+        local build_dir = vim.fn.getcwd() .. '/build'
+
+        if vim.fn.filereadable(build_dir .. '/compile_commands.json') == 1 then
+          return {
+            'clangd',
+            '--compile-commands-dir=' .. build_dir,
+            '--background-index',
+            '--clang-tidy',
+            '--header-insertion=never',
+            '--header-insertion-decorators=0',
+          }
+        end
+
+        -- fallback if build/compile_commands.json doesn't exist
+        return {
+          'clangd',
+          '--background-index',
+          '--clang-tidy',
+          '--header-insertion=never',
+          '--header-insertion-decorators=0',
+        }
+      end,
+    },
     -- gopls = {},
-    -- pyright = {},
+    pyright = {},
     -- tsc = {},
     --
     -- Some languages (like rust) have entire language plugins that can be useful:
@@ -804,6 +832,7 @@ do
   local ensure_installed = vim.tbl_keys(servers or {})
   vim.list_extend(ensure_installed, {
     -- You can add other tools here that you want Mason to install
+    'black',
   })
 
   require('mason-tool-installer').setup { ensure_installed = ensure_installed }
@@ -842,7 +871,7 @@ do
     formatters_by_ft = {
       -- rust = { 'rustfmt' },
       -- Conform can also run multiple formatters sequentially
-      -- python = { "isort", "black" },
+      python = { "black" },
       --
       -- You can use 'stop_after_first' to run the first available formatter from the list
       -- javascript = { "prettierd", "prettier", stop_after_first = true },
