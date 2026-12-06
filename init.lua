@@ -738,7 +738,7 @@ do
   ---@type table<string, vim.lsp.Config>
   local servers = {
     clangd = {
-      cmd = function()
+      cmd = (function()
         local build_dir = vim.fn.getcwd() .. '/build'
 
         if vim.fn.filereadable(build_dir .. '/compile_commands.json') == 1 then
@@ -760,7 +760,7 @@ do
           '--header-insertion=never',
           '--header-insertion-decorators=0',
         }
-      end,
+      end)(),
     },
     -- gopls = {},
     pyright = {},
